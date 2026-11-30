@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v31** (cache-busting `?v=31`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v32** (cache-busting `?v=32`).
 
 ## Stack technique
 
@@ -68,6 +68,9 @@ Migrations `supabase-v29-avent.sql` (déjà appliquée ; retour arrière `supaba
 
 ## v31 — correctif enregistrement des grades (23/11/2026)
 Bug (présent depuis longtemps) : `saveRanks` sélectionnait `[data-rank-name]`, qui attrape aussi les boutons « Marquer utilisé » de l'aperçu client (même attribut) → erreur JS silencieuse, rien n'était envoyé au serveur dès qu'un aperçu client avec cadeau disponible était affiché. Corrigé en limitant les sélecteurs à `#gradeEditor input[...]`. Deuxième cause, côté base : `admin_save_ranks` faisait `delete from ranks;` sans WHERE, refusé par l'extension Supabase `safeupdate` (erreur 400 « DELETE requires a WHERE clause ») → corrigé en `delete from ranks where true;` (migration `supabase-v31-fix-save-ranks.sql`, appliquée le 23/11/2026). **Règle : dans toute fonction RPC, jamais de DELETE/UPDATE sans WHERE.** Grades 10 à 12 ajoutés en base le 23/11/2026 (Associé de la maison 3500, Patron d'un soir 5000, Légende de l'Agriculture 7500).
+
+## v32 — bandeau cadeau Avent (30/11/2026)
+Un cadeau réel gagné à l'Avent (boisson chaude, apéro) apparaît maintenant en bandeau doré en haut de l'Accueil tant qu'il n'a pas été marqué « Remis » par l'équipe (avant : seulement en bas de la carte Avent, peu visible). Mode test de l'Avent clôturé le 30/11 : dates 1–24/12 (cases), 31/12 (roue), only_codes = null, parties de test supprimées.
 
 ## Historique (d'après git)
 

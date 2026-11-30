@@ -173,6 +173,8 @@ function buildWheel() {
 function advShort(p) { return p.type === 'gift' ? (p.key === 'apero' ? '🍹' : '☕') : '+' + p.points; }
 function renderAdvent(st) {
   const card = $('adventCard'); if (!card) return;
+  const gb = $('adventGiftBanner');
+  if (gb) gb.hidden = true;
   if (!st || (!st.active && !st.soon)) { card.hidden = true; return; }
   card.hidden = false;
   if (st.soon) {
@@ -209,6 +211,8 @@ function renderAdvent(st) {
   $('wheelSpin').textContent = 'Tourner la roue' + (spins > 1 ? ' (' + spins + ' tours)' : '');
   $('wheelText').textContent = spins > 0 ? 'Tu as ' + spins + (spins > 1 ? ' tours' : ' tour') + ' à jouer !' : 'Un tour gagné tous les 3 jours de présence en décembre. Encore ' + st.next_spin_in + (st.next_spin_in > 1 ? ' jours' : ' jour') + ' avant le prochain.';
   const gifts = plays.filter(p => p.type === 'gift');
+  const pendingGifts = gifts.filter(g => !g.used);
+  if (gb && pendingGifts.length) { gb.hidden = false; $('adventGiftBannerText').textContent = pendingGifts.map(g => g.label).join(' · ') + ' — montre cet écran à l\'équipe pour en profiter !'; }
   $('adventGifts').innerHTML = gifts.length ? '<p class="eyebrow">Tes cadeaux de l\'Avent</p>' + gifts.map(g => '<p class="advent-gift' + (g.used ? ' used' : '') + '">' + escapeHtml(g.label) + (g.used ? ' — ✅ utilisé' : ' — à montrer à l\'équipe') + '</p>').join('') : '';
 }
 async function loadAdvent(code) {

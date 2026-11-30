@@ -36,3 +36,4 @@
 .advent-gift.used{opacity:.55}
 .advent-admin-gift{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(214,170,84,.2);font-size:14px}
 .advent-cell.closed{opacity:.4;background:rgba(9,8,7,.7);border-style:dashed}
+.advent-gift-banner{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#d6aa54,#f0d89a);color:#090807;margin-bottom:10px}.advent-gift-banner p{margin:2px 0 0;font-size:14px}.advent-gift-banner strong{font-size:16px}
