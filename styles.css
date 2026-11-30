@@ -34,6 +34,7 @@
 .wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:18px solid var(--gold);z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .advent-gift{margin:2px 0;padding:8px 10px;border-radius:8px;background:rgba(214,170,84,.18);color:var(--gold-soft);font-size:14px}
 .advent-gift.used{opacity:.55}
+.advent-gift small,.advent-admin-gift small{display:block;font-size:12px;opacity:.8;margin-top:2px}
 .advent-admin-gift{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(214,170,84,.2);font-size:14px}
 .advent-cell.closed{opacity:.4;background:rgba(9,8,7,.7);border-style:dashed}
 .advent-gift-banner{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#d6aa54,#f0d89a);color:#090807;margin-bottom:10px}.advent-gift-banner p{margin:2px 0 0;font-size:14px}.advent-gift-banner strong{font-size:16px}

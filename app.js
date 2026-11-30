@@ -170,6 +170,7 @@ function buildWheel() {
   }).join('') + '<circle cx="100" cy="100" r="9" fill="#d6aa54"/>';
   wheelBuilt = true;
 }
+function advSource(g) { return g.kind === 'wheel' ? '🎡 Gagné à la roue de Noël' : '🎄 Gagné au calendrier de l\'Avent' + (g.case_day ? ' (case du ' + g.case_day + ' déc.)' : ''); }
 function advShort(p) { return p.type === 'gift' ? (p.key === 'apero' ? '🍹' : '☕') : '+' + p.points; }
 function renderAdvent(st) {
   const card = $('adventCard'); if (!card) return;
@@ -212,8 +213,8 @@ function renderAdvent(st) {
   $('wheelText').textContent = spins > 0 ? 'Tu as ' + spins + (spins > 1 ? ' tours' : ' tour') + ' à jouer !' : 'Un tour gagné tous les 3 jours de présence en décembre. Encore ' + st.next_spin_in + (st.next_spin_in > 1 ? ' jours' : ' jour') + ' avant le prochain.';
   const gifts = plays.filter(p => p.type === 'gift');
   const pendingGifts = gifts.filter(g => !g.used);
-  if (gb && pendingGifts.length) { gb.hidden = false; $('adventGiftBannerText').textContent = pendingGifts.map(g => g.label).join(' · ') + ' — montre cet écran à l\'équipe pour en profiter !'; }
-  $('adventGifts').innerHTML = gifts.length ? '<p class="eyebrow">Tes cadeaux de l\'Avent</p>' + gifts.map(g => '<p class="advent-gift' + (g.used ? ' used' : '') + '">' + escapeHtml(g.label) + (g.used ? ' — ✅ utilisé' : ' — à montrer à l\'équipe') + '</p>').join('') : '';
+  if (gb && pendingGifts.length) { gb.hidden = false; const allWheel = pendingGifts.every(g => g.kind === 'wheel'), noWheel = pendingGifts.every(g => g.kind !== 'wheel'); $('adventGiftBannerTitle').textContent = allWheel ? 'Cadeau gagné à la roue de Noël' : noWheel ? 'Cadeau gagné au calendrier de l\'Avent' : 'Cadeaux gagnés à l\'Avent et à la roue'; $('adventGiftBannerText').textContent = pendingGifts.map(g => g.label + ' (' + (g.kind === 'wheel' ? 'roue de Noël' : 'calendrier de l\'Avent' + (g.case_day ? ', case du ' + g.case_day + ' déc.' : '')) + ')').join(' · ') + ' — en plus de tes cadeaux de grade. Montre cet écran à l\'équipe pour en profiter !'; }
+  $('adventGifts').innerHTML = gifts.length ? '<p class="eyebrow">Tes cadeaux de Noël (calendrier et roue)</p>' + gifts.map(g => '<p class="advent-gift' + (g.used ? ' used' : '') + '">' + escapeHtml(g.label) + ' <small>' + escapeHtml(advSource(g)) + '</small>' + (g.used ? ' — ✅ utilisé' : ' — à montrer à l\'équipe') + '</p>').join('') : '';
 }
 async function loadAdvent(code) {
   try {
@@ -253,7 +254,7 @@ async function renderAdventAdmin() {
     if (error) throw error;
     box.textContent = 'Budget cadeaux : ' + money.format(Number(data.spent || 0)) + ' dépensés sur ' + money.format(Number(data.budget || 0)) + ' · ' + (data.plays || 0) + ' parties · ' + (data.points_given || 0) + ' points offerts · ' + (data.gifts_used || 0) + ' cadeaux remis';
     const pend = data.gifts_pending || [];
-    $('adventAdminGifts').innerHTML = pend.length ? '<p class="chart-label">Cadeaux à remettre</p>' + pend.map(g => '<div class="advent-admin-gift"><span><strong>' + escapeHtml(g.member_name || g.member_code) + '</strong> — ' + escapeHtml(g.label) + '</span><button class="mini-action" type="button" data-advent-use="' + escapeHtml(g.id) + '">Remis</button></div>').join('') : '<p class="hint">Aucun cadeau en attente.</p>';
+    $('adventAdminGifts').innerHTML = pend.length ? '<p class="chart-label">Cadeaux de Noël à remettre (calendrier et roue, pas les grades)</p>' + pend.map(g => '<div class="advent-admin-gift"><span><strong>' + escapeHtml(g.member_name || g.member_code) + '</strong> — ' + escapeHtml(g.label) + (g.kind ? ' <small>' + escapeHtml(advSource(g)) + '</small>' : '') + '</span><button class="mini-action" type="button" data-advent-use="' + escapeHtml(g.id) + '">Remis</button></div>').join('') : '<p class="hint">Aucun cadeau en attente.</p>';
     document.querySelectorAll('[data-advent-use]').forEach(b => b.addEventListener('click', async () => {
       const r = await db.rpc('admin_use_advent_gift', { p_pin: state.adminPin, p_play_id: b.dataset.adventUse });
       if (r.error) return toast(r.error.message);

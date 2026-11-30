@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v32** (cache-busting `?v=32`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v33** (cache-busting `?v=33`).
 
 ## Stack technique
 
@@ -71,6 +71,9 @@ Bug (présent depuis longtemps) : `saveRanks` sélectionnait `[data-rank-name]`,
 
 ## v32 — bandeau cadeau Avent (30/11/2026)
 Un cadeau réel gagné à l'Avent (boisson chaude, apéro) apparaît maintenant en bandeau doré en haut de l'Accueil tant qu'il n'a pas été marqué « Remis » par l'équipe (avant : seulement en bas de la carte Avent, peu visible). Mode test de l'Avent clôturé le 30/11 : dates 1–24/12 (cases), 31/12 (roue), only_codes = null, parties de test supprimées.
+
+## v33 — origine des cadeaux de Noël (30/11/2026)
+Chaque cadeau gagné à l'Avent indique sa source (« 🎄 Gagné au calendrier de l'Avent (case du X déc.) » ou « 🎡 Gagné à la roue de Noël ») : bandeau d'accueil, liste dans la carte Avent, et liste équipe « Cadeaux de Noël à remettre (calendrier et roue, pas les grades) ». But : ne pas confondre avec les cadeaux de grade. Migration `supabase-v33-advent-gift-source.sql` (appliquée) : `admin_advent_overview.gifts_pending` renvoie en plus `kind` et `case_day`.
 
 ## Historique (d'après git)
 
