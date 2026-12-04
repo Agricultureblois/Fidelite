@@ -254,6 +254,8 @@ async function renderAdventAdmin() {
     if (error) throw error;
     box.textContent = 'Budget cadeaux : ' + money.format(Number(data.spent || 0)) + ' dépensés sur ' + money.format(Number(data.budget || 0)) + ' · ' + (data.plays || 0) + ' parties · ' + (data.points_given || 0) + ' points offerts · ' + (data.gifts_used || 0) + ' cadeaux remis';
     const pend = data.gifts_pending || [];
+    state.adventPending = pend;
+    renderClientList();
     $('adventAdminGifts').innerHTML = pend.length ? '<p class="chart-label">Cadeaux de Noël à remettre (calendrier et roue, pas les grades)</p>' + pend.map(g => '<div class="advent-admin-gift"><span><strong>' + escapeHtml(g.member_name || g.member_code) + '</strong> — ' + escapeHtml(g.label) + (g.kind ? ' <small>' + escapeHtml(advSource(g)) + '</small>' : '') + '</span><button class="mini-action" type="button" data-advent-use="' + escapeHtml(g.id) + '">Remis</button></div>').join('') : '<p class="hint">Aucun cadeau en attente.</p>';
     document.querySelectorAll('[data-advent-use]').forEach(b => b.addEventListener('click', async () => {
       const r = await db.rpc('admin_use_advent_gift', { p_pin: state.adminPin, p_play_id: b.dataset.adventUse });
@@ -572,7 +574,27 @@ function renderClientList() {
     sortMembers(members, mode).forEach(m => list.appendChild(buildClientCard(m)));
   }
 }
-function adminRewardHtml(member) {
+function adminRewardHtml(member) { return adminGradeRewardHtml(member) + adminAdventGiftHtml(member); }
+function adminAdventGiftHtml(member) {
+  const list = (state.adventPending || []).filter(g => g.member_code === member.code);
+  if (!list.length) return '';
+  return '<div class="admin-rewards"><p>Cadeaux de Noël (calendrier / roue)</p>' + list.map(g => '<article class="admin-reward available"><div><strong>' + escapeHtml(g.label) + '</strong><span>À remettre</span><small>' + escapeHtml(advSource(g)) + '</small></div><button class="mini-action use-advent-gift" type="button" data-advent-gift-id="' + escapeHtml(g.id) + '">Remis</button></article>').join('') + '</div>';
+}
+async function useAdventGift(id) {
+  if (!confirm('Confirmer que ce cadeau de Noël a été remis ?')) return;
+  const { error } = await db.rpc('admin_use_advent_gift', { p_pin: state.adminPin, p_play_id: id });
+  if (error) return toast(error.message);
+  toast('Cadeau de Noël marqué remis');
+  await renderAdventAdmin();
+  renderClientList();
+  if (state.member) await refreshMember();
+  const previewBox = $('clientPreview');
+  if (previewBox && !previewBox.hidden) {
+    const code = $('scanCode').value.trim().toUpperCase();
+    if (code) { const m = await getMemberWithVisits(code); if (m) renderClientPreview(m); }
+  }
+}
+function adminGradeRewardHtml(member) {
   const points = Number(member.points || 0);
   const redemptions = member.reward_redemptions || [];
   const eligible = state.ranks.filter(rank => Number(rank.points_required) > 0 && points >= Number(rank.points_required));
@@ -797,11 +819,15 @@ function bindUi() {
     if (correctButton) correctClientPoints(correctButton.dataset.clientCode, correctButton.dataset.clientPoints, correctButton.dataset.clientName || 'ce client');
     const rewardButton = event.target.closest('.redeem-reward');
     if (rewardButton) redeemReward(rewardButton.dataset.clientId, rewardButton.dataset.clientName || 'ce client', rewardButton.dataset.rankName, rewardButton.dataset.rankPoints, rewardButton.dataset.rankReward);
+    const adventButton = event.target.closest('.use-advent-gift');
+    if (adventButton) useAdventGift(adventButton.dataset.adventGiftId);
   });
   const clientPreview = $('clientPreview');
   if (clientPreview) clientPreview.addEventListener('click', (event) => {
     const rewardButton = event.target.closest('.redeem-reward');
     if (rewardButton) redeemReward(rewardButton.dataset.clientId, rewardButton.dataset.clientName || 'ce client', rewardButton.dataset.rankName, rewardButton.dataset.rankPoints, rewardButton.dataset.rankReward);
+    const adventButton = event.target.closest('.use-advent-gift');
+    if (adventButton) useAdventGift(adventButton.dataset.adventGiftId);
   });
   $('saveRanks').addEventListener('click', saveRanks);
   const exportCsvBtn = $('exportCsv');

@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v33** (cache-busting `?v=33`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v34** (cache-busting `?v=34`).
 
 ## Stack technique
 
@@ -74,6 +74,9 @@ Un cadeau réel gagné à l'Avent (boisson chaude, apéro) apparaît maintenant 
 
 ## v33 — origine des cadeaux de Noël (30/11/2026)
 Chaque cadeau gagné à l'Avent indique sa source (« 🎄 Gagné au calendrier de l'Avent (case du X déc.) » ou « 🎡 Gagné à la roue de Noël ») : bandeau d'accueil, liste dans la carte Avent, et liste équipe « Cadeaux de Noël à remettre (calendrier et roue, pas les grades) ». But : ne pas confondre avec les cadeaux de grade. Migration `supabase-v33-advent-gift-source.sql` (appliquée) : `admin_advent_overview.gifts_pending` renvoie en plus `kind` et `case_day`.
+
+## v34 — « Remis » des cadeaux de Noël depuis la fiche client (04/12/2026)
+Constat au 04/12 : le bouton « Remis » de la carte Avent n'avait jamais été utilisé (l'équipe valide depuis la fiche client). Les cadeaux de Noël en attente (calendrier ou roue) s'affichent maintenant aussi dans l'aperçu client et la liste Clients, bloc « Cadeaux de Noël (calendrier / roue) », avec un bouton « Remis » (`admin_use_advent_gift`). Une fois remis, le client le voit « ✅ utilisé » et le bandeau disparaît. Frontend seul. Les gains en points de la roue sont crédités automatiquement : rien à valider.
 
 ## Historique (d'après git)
 
