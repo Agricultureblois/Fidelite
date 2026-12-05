@@ -202,7 +202,7 @@ function renderAdvent(st) {
   btn.hidden = !st.can_open;
   if (st.can_open) $('adventText').textContent = 'Ta case du jour est prête, ouvre-la !';
   else if (today && cases[today]) $('adventText').textContent = "Case du jour ouverte ✅ Reviens demain (et passe nous voir) pour la suivante !";
-  else if (st.closed_today) $('adventText').textContent = "Le restaurant est fermé aujourd'hui : pas de case le week-end. Rendez-vous à la réouverture !";
+  else if (st.closed_today) $('adventText').textContent = "Le restaurant est fermé aujourd'hui : pas de case ce jour-là. Rendez-vous à la réouverture !";
   else if (today) $('adventText').textContent = "Passe nous voir aujourd'hui : ta case s'ouvre dès que ton passage est enregistré en caisse.";
   else $('adventText').textContent = 'Les cases sont terminées, mais la roue tourne jusqu\'au 31 décembre !';
   buildWheel();

@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v34** (cache-busting `?v=34`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v35** (cache-busting `?v=35`).
 
 ## Stack technique
 
@@ -77,6 +77,9 @@ Chaque cadeau gagné à l'Avent indique sa source (« 🎄 Gagné au calendrier 
 
 ## v34 — « Remis » des cadeaux de Noël depuis la fiche client (04/12/2026)
 Constat au 04/12 : le bouton « Remis » de la carte Avent n'avait jamais été utilisé (l'équipe valide depuis la fiche client). Les cadeaux de Noël en attente (calendrier ou roue) s'affichent maintenant aussi dans l'aperçu client et la liste Clients, bloc « Cadeaux de Noël (calendrier / roue) », avec un bouton « Remis » (`admin_use_advent_gift`). Une fois remis, le client le voit « ✅ utilisé » et le bandeau disparaît. Frontend seul. Les gains en points de la roue sont crédités automatiquement : rien à valider.
+
+## v35 — Avent ouvert le samedi (05/12/2026)
+À la demande de Thibault : `advent_config.closed_dow` passe de {0,6} à {0} (seul le dimanche est fermé), via `supabase-v35-avent-samedi-ouvert.sql` (appliqué). Message client « jour fermé » rendu générique (« pas de case ce jour-là ») au lieu de « le week-end ».
 
 ## Historique (d'après git)
 
