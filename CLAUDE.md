@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v35** (cache-busting `?v=35`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v36** (cache-busting `?v=36`).
 
 ## Stack technique
 
@@ -80,6 +80,9 @@ Constat au 04/12 : le bouton « Remis » de la carte Avent n'avait jamais été 
 
 ## v35 — Avent ouvert le samedi (05/12/2026)
 À la demande de Thibault : `advent_config.closed_dow` passe de {0,6} à {0} (seul le dimanche est fermé), via `supabase-v35-avent-samedi-ouvert.sql` (appliqué). Message client « jour fermé » rendu générique (« pas de case ce jour-là ») au lieu de « le week-end ».
+
+## v36 — rafraîchissement auto de l'Avent après crédit (05/12/2026)
+Constat : après un crédit en caisse, l'appli du client restait sur « Passe nous voir aujourd'hui… » sans bouton (rien ne rechargeait l'état ; l'événement `focus` ne se déclenche pas toujours sur mobile). Désormais, tant que la case du jour attend le crédit, `renderAdvent` relance `refreshMember` toutes les 10 s (page visible seulement), et `visibilitychange` rafraîchit au retour sur l'appli. Frontend seul.
 
 ## Historique (d'après git)
 

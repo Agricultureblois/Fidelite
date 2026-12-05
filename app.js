@@ -157,7 +157,7 @@ const WHEEL_SEGMENTS = [
   { key: 'p30', label: '+30', color: '#7a1f1f' }, { key: 'p15', label: '+15', color: '#1f5a3a' },
   { key: 'p50', label: '+50', color: '#a82a2a' }, { key: 'p25', label: '+25', color: '#2c7a4f' }
 ];
-let adventBusy = false, wheelRot = 0, wheelBuilt = false;
+let adventBusy = false, wheelRot = 0, wheelBuilt = false, adventWaitTimer = null;
 function wheelPoint(r, deg) { const a = deg * Math.PI / 180; return (100 + r * Math.sin(a)).toFixed(2) + ' ' + (100 - r * Math.cos(a)).toFixed(2); }
 function buildWheel() {
   if (wheelBuilt) return;
@@ -204,6 +204,9 @@ function renderAdvent(st) {
   else if (today && cases[today]) $('adventText').textContent = "Case du jour ouverte ✅ Reviens demain (et passe nous voir) pour la suivante !";
   else if (st.closed_today) $('adventText').textContent = "Le restaurant est fermé aujourd'hui : pas de case ce jour-là. Rendez-vous à la réouverture !";
   else if (today) $('adventText').textContent = "Passe nous voir aujourd'hui : ta case s'ouvre dès que ton passage est enregistré en caisse.";
+  // En attente du crédit en caisse : on revérifie toute seule toutes les 10 s (l'appli ne savait pas que le client venait d'être crédité).
+  clearTimeout(adventWaitTimer); adventWaitTimer = null;
+  if (today && !st.can_open && !cases[today] && !st.closed_today) adventWaitTimer = setTimeout(() => { adventWaitTimer = null; if (document.visibilityState === 'visible' && state.member) refreshMember(); }, 10000);
   else $('adventText').textContent = 'Les cases sont terminées, mais la roue tourne jusqu\'au 31 décembre !';
   buildWheel();
   $('wheelBlock').hidden = false;
@@ -841,6 +844,7 @@ function bindUi() {
   $('copyCode').addEventListener('click', () => navigator.clipboard?.writeText($('memberCode').textContent));
   $('switchClient').addEventListener('click', () => { localStorage.removeItem('agriMemberCode'); localStorage.removeItem('agriMemberPhone'); state.member = null; $('clientApp').hidden = true; $('signinPanel').hidden = false; });
   window.addEventListener('focus', refreshMember);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshMember(); });
 }
 function maybeOpenStaffEntry() {
   if (window.location.hash !== STAFF_ENTRY_HASH) return;
