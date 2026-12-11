@@ -107,4 +107,4 @@ Constat : après un crédit en caisse, l'appli du client restait sur « Passe no
 - Toujours terminer par un résumé clair en français de ce qui a changé et pourquoi.
 
 ## Publication automatique du menu (25/11/2026)
-Dossier `menu-auto/` (voir son README) : chaque matin en semaine, une tâche programmée de Claude génère les images du menu du jour depuis le menu partagé de l'Ardoise de l'Agri, les pousse dans `menu-auto/images/` et programme le post + la story Facebook/Instagram à 6h dans Metricool. Ce dossier ne touche pas à l'appli : pas de cache-busting à incrémenter quand il change.
+Dossier `menu-auto/` (voir son README) : chaque matin en semaine, une tâche programmée de Claude génère les images du menu du jour depuis le menu partagé de l'Ardoise de l'Agri, les pousse dans `menu-auto/images/` et les publie vers 6h via la fonction Supabase `publier-ardoise` (API Meta directe, plus de Metricool depuis le 11/12/2026) : post + story Facebook, story Instagram. Fond différent chaque jour parmi ceux de la saison. Ce dossier ne touche pas à l'appli : pas de cache-busting à incrémenter quand il change.

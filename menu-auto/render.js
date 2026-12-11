@@ -10,8 +10,18 @@ const fontCss = FONTS.map(([fam,w,st]) => {
   const b64 = fs.readFileSync(path.join(dir,'fonts',`${fam.toLowerCase()}-latin-${w}-${st}.woff2`)).toString('base64');
   return `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};src:url(data:font/woff2;base64,${b64}) format('woff2');}`;
 }).join('\n');
+// Un fond différent chaque jour, parmi les 6 fonds de la saison (même ordre que dans l'Ardoise).
+// Rotation par numéro de jour : deux jours qui se suivent (même vendredi → lundi) n'ont jamais le même fond.
+const FONDS = {
+  printemps: ["printemps_bois","printemps_prairie","printemps_ardoise","printemps_loire","printemps_velours","printemps_cerisier"],
+  ete:       ["ete_bois","ete_ble","ete_ardoise","ete_loire","ete_velours","ete_tournesols"],
+  automne:   ["automne","bois","foret","ardoise","loire","bordeaux"],
+  hiver:     ["hiver_bois","hiver_foret","hiver_ardoise","hiver_loire","hiver_velours","hiver_givre"],
+};
 function season(iso){ const m = Number(iso.slice(5,7)) - 1;
-  return m>=2&&m<=4 ? "printemps_bois" : m>=5&&m<=7 ? "ete_bois" : m>=8&&m<=10 ? "automne" : "hiver_bois"; }
+  const s = m>=2&&m<=4 ? "printemps" : m>=5&&m<=7 ? "ete" : m>=8&&m<=10 ? "automne" : "hiver";
+  const jour = Math.floor(Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)) / 86400000);
+  return FONDS[s][jour % FONDS[s].length]; }
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
