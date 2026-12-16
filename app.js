@@ -514,7 +514,7 @@ function buildClientCard(m) {
   item.className = 'client-item client-item-admin';
   const days = daysSinceActivity(m);
   const atRisk = days !== null && days >= 30;
-  item.innerHTML = '<div><strong>' + escapeHtml(fullName(m) || 'Client') + '</strong><span>' + Number(m.points || 0) + ' pts · ' + escapeHtml(rankFor(m.points).name) + '</span><small>' + escapeHtml(m.code) + ' · ' + escapeHtml(m.phone) + '</small><small class="last-activity' + (atRisk ? ' at-risk' : '') + '">' + activityLabel(days) + '</small></div><div class="client-actions"><button class="mini-action correct-client" type="button" data-client-code="' + escapeHtml(m.code) + '" data-client-points="' + Number(m.points || 0) + '" data-client-name="' + escapeHtml(fullName(m) || m.code) + '">Corriger</button><button class="danger-action delete-client" type="button" data-client-id="' + escapeHtml(m.id) + '" data-client-name="' + escapeHtml(fullName(m) || m.code) + '">Supprimer</button></div>';
+  item.innerHTML = '<div><strong>' + escapeHtml(fullName(m) || 'Client') + '</strong><span>' + Number(m.points || 0) + ' pts · ' + escapeHtml(rankFor(m.points).name) + '</span><small>' + escapeHtml(m.code) + ' · ' + escapeHtml(m.phone) + '</small><small class="last-activity' + (atRisk ? ' at-risk' : '') + '">' + activityLabel(days) + '</small></div><div class="client-actions"><button class="mini-action show-history" type="button" data-client-code="' + escapeHtml(m.code) + '">Historique</button><button class="mini-action correct-client" type="button" data-client-code="' + escapeHtml(m.code) + '" data-client-points="' + Number(m.points || 0) + '" data-client-name="' + escapeHtml(fullName(m) || m.code) + '">Corriger</button><button class="danger-action delete-client" type="button" data-client-id="' + escapeHtml(m.id) + '" data-client-name="' + escapeHtml(fullName(m) || m.code) + '">Supprimer</button></div>';
   const rewards = adminRewardHtml(m);
   if (rewards) item.insertAdjacentHTML('beforeend', rewards);
   return item;
@@ -616,6 +616,36 @@ function renderRankEditor() {
   const wrap = $('gradeEditor'); wrap.innerHTML = '';
   state.ranks.forEach((r, i) => { const row = document.createElement('article'); row.className = 'grade-row'; row.innerHTML = '<input data-rank-name="' + i + '" value="' + r.name.replace(/"/g,'&quot;') + '"><input data-rank-points="' + i + '" type="number" value="' + r.points_required + '"><textarea data-rank-reward="' + i + '" rows="2">' + r.reward + '</textarea><label class="gift-value">Valeur du cadeau (€) <input data-rank-value="' + i + '" type="number" min="0" step="0.5" inputmode="decimal" value="' + (state.rewardValues[r.name] ?? '') + '"></label>'; wrap.appendChild(row); });
 }
+function clientHistoryEvents(member, plays) {
+  const ev = [];
+  (member.visits || []).forEach(v => ev.push({ t: v.created_at, icon: '💳', text: (v.amount != null ? Number(v.amount).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) + ' · ' : '') + '+' + Number(v.points || 0) + ' pts' }));
+  (member.challenge_claims || []).forEach(c => ev.push({ t: c.created_at, icon: '🔥', text: 'Défi du mois (' + escapeHtml(String(c.tier || '')) + ' visites) · +' + Number(c.points || 0) + ' pts' }));
+  (member.reward_redemptions || []).forEach(r => ev.push({ t: r.created_at, icon: '🎁', text: 'Cadeau de grade utilisé : ' + escapeHtml(r.rank_name) + (r.redeemed_by ? ' <em>(par ' + escapeHtml(r.redeemed_by) + ')</em>' : '') }));
+  (plays || []).forEach(p => ev.push({ t: p.created_at, icon: p.kind === 'wheel' ? '🎡' : '🎄', text: (p.kind === 'wheel' ? 'Roue de Noël' : 'Avent, case du ' + p.case_day + ' déc.') + ' : ' + escapeHtml(p.label) + (p.type === 'gift' ? (p.used ? ' · ✅ remis' : ' · à remettre') : '') }));
+  return ev.filter(e => e.t).sort((a, b) => new Date(b.t) - new Date(a.t));
+}
+function clientHistoryHtml(member, plays) {
+  const ev = clientHistoryEvents(member, plays);
+  if (!ev.length) return '<div class="client-history"><p class="chart-label">📜 Historique</p><p class="hint">Aucune activité pour le moment.</p></div>';
+  const line = e => '<div class="client-history-row"><span class="ch-date">' + new Date(e.t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' + new Date(e.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</span><span>' + e.icon + ' ' + e.text + '</span></div>';
+  const first = ev.slice(0, 3).map(line).join(''), rest = ev.slice(3);
+  return '<div class="client-history"><p class="chart-label">📜 Historique · ' + (member.visits || []).length + ' passage' + ((member.visits || []).length > 1 ? 's' : '') + '</p>' + first + (rest.length ? '<details><summary>Voir tout (' + ev.length + ')</summary>' + rest.map(line).join('') + '</details>' : '') + '</div>';
+}
+async function advPlaysFor(code) {
+  try { const { data } = await db.rpc('advent_state', { p_code: code }); return (data && data.plays) || []; } catch (e) { return []; }
+}
+async function toggleClientHistory(button) {
+  const card = button.closest('.client-item'); if (!card) return;
+  const open = card.querySelector('.client-history');
+  if (open) { open.remove(); button.textContent = 'Historique'; return; }
+  button.textContent = '…';
+  try {
+    const code = button.dataset.clientCode;
+    const [m, plays] = await Promise.all([getMemberWithVisits(code), advPlaysFor(code)]);
+    card.insertAdjacentHTML('beforeend', clientHistoryHtml(m || {}, plays));
+    button.textContent = 'Masquer';
+  } catch (e) { button.textContent = 'Historique'; toast(e.message || 'Historique indisponible'); }
+}
 function renderClientPreview(member) {
   const box = $('clientPreview');
   if (!box) return;
@@ -626,7 +656,13 @@ function renderClientPreview(member) {
   const last = visits.length ? new Date(visits[visits.length - 1].created_at).toLocaleDateString('fr-FR') : 'Aucune';
   box.innerHTML = '<div class="stats"><span><strong>' + points + '</strong> points</span><span><strong>' + escapeHtml(rank.name) + '</strong> grade</span><span><strong>' + visits.length + '</strong> visites</span></div><p class="hint">Dernière visite : ' + escapeHtml(last) + '</p>';
   box.insertAdjacentHTML('beforeend', adminRewardHtml(member));
+  box.insertAdjacentHTML('beforeend', clientHistoryHtml(member, []));
   box.hidden = false;
+  box.dataset.code = member.code;
+  advPlaysFor(member.code).then(plays => {
+    if (!plays.length || box.dataset.code !== member.code) return;
+    const old = box.querySelector('.client-history'); if (old) old.outerHTML = clientHistoryHtml(member, plays);
+  });
 }
 async function creditPoints(amount) {
   const code = $('scanCode').value.trim().toUpperCase();
@@ -824,6 +860,8 @@ function bindUi() {
     if (rewardButton) redeemReward(rewardButton.dataset.clientId, rewardButton.dataset.clientName || 'ce client', rewardButton.dataset.rankName, rewardButton.dataset.rankPoints, rewardButton.dataset.rankReward);
     const adventButton = event.target.closest('.use-advent-gift');
     if (adventButton) useAdventGift(adventButton.dataset.adventGiftId);
+    const historyButton = event.target.closest('.show-history');
+    if (historyButton) toggleClientHistory(historyButton);
   });
   const clientPreview = $('clientPreview');
   if (clientPreview) clientPreview.addEventListener('click', (event) => {

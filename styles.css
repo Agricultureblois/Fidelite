@@ -38,3 +38,6 @@
 .advent-admin-gift{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(214,170,84,.2);font-size:14px}
 .advent-cell.closed{opacity:.4;background:rgba(9,8,7,.7);border-style:dashed}
 .advent-gift-banner{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#d6aa54,#f0d89a);color:#090807;margin-bottom:10px}.advent-gift-banner p{margin:2px 0 0;font-size:14px}.advent-gift-banner strong{font-size:16px}
+
+.client-history{grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px solid rgba(214,170,84,.25);display:grid;gap:4px;width:100%}.client-history .chart-label{margin:0 0 2px}.client-history-row{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:13px;line-height:1.35}.client-history-row .ch-date{opacity:.65;white-space:nowrap;font-variant-numeric:tabular-nums}.client-history-row em{opacity:.7;font-style:normal}.client-history details summary{cursor:pointer;color:var(--gold);font-size:13px;margin:4px 0}.client-history details{display:grid;gap:4px}
+.client-item .client-history-row span{font-weight:400;color:var(--cream);font-size:13px}.client-item .client-history-row .ch-date{color:var(--cream)}

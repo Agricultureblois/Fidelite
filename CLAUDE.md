@@ -1,6 +1,6 @@
 # L'Agriculture Fidélité — contexte projet
 
-Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v36** (cache-busting `?v=36`).
+Application de fidélité pour "L'Agriculture", brasserie à Blois tenue par Thibault (associé-gérant). PWA connectée, **en production** sur https://fidelite.lagriculture-blois.fr, développée par itérations successives. État actuel : **v37** (cache-busting `?v=37`).
 
 ## Stack technique
 
@@ -83,6 +83,9 @@ Constat au 04/12 : le bouton « Remis » de la carte Avent n'avait jamais été 
 
 ## v36 — rafraîchissement auto de l'Avent après crédit (05/12/2026)
 Constat : après un crédit en caisse, l'appli du client restait sur « Passe nous voir aujourd'hui… » sans bouton (rien ne rechargeait l'état ; l'événement `focus` ne se déclenche pas toujours sur mobile). Désormais, tant que la case du jour attend le crédit, `renderAdvent` relance `refreshMember` toutes les 10 s (page visible seulement), et `visibilitychange` rafraîchit au retour sur l'appli. Frontend seul.
+
+## v37 — historique client côté équipe (16/12/2026)
+Quand on sélectionne un client (aperçu de l'onglet Créditer), un bloc « 📜 Historique » liste ses 3 derniers événements + « Voir tout » : passages (date/heure, montant, points), défis du mois, cadeaux de grade utilisés (et par qui), gains Avent/roue (cadeaux remis ou à remettre). Dans l'onglet Clients, bouton « Historique » sur chaque carte (chargé à la demande). Sources : `get_member_card` (visits, challenge_claims, reward_redemptions) + `advent_state` (plays). Les corrections manuelles de points ne sont pas tracées en base, donc absentes. Frontend seul.
 
 ## Historique (d'après git)
 
